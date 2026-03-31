@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Home Energy Audit Tool</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>⚡ Home Energy Audit Dashboard</h1>
+      <div class="header-btns">
+        <button id="aboutBtn" onclick="toggleAbout()">ℹ️ About</button>
+        <button id="themeBtn" onclick="toggleTheme()">🌙</button>
+      </div>
+    </div>
+
+    <!-- 🔹 ABOUT TOOL SECTION -->
+    <div class="card" id="aboutSection" style="display:none;">
+      <h3>📖 About This Tool</h3>
+
+      <div class="about-block">
+        <h4>⚡ How It Calculates</h4>
+        <p>We use the standard formula that electricity boards themselves use:</p>
+        <div class="formula-box">
+          (Watts × Hours/Day × Quantity) ÷ 1000 = <b>kWh (Units)</b><br>
+          kWh × ₹8 = <b>Daily Cost</b>
+        </div>
+        <p>₹8/kWh is the average Indian domestic electricity rate. Monthly = Daily × 30, Yearly = Daily × 365.</p>
+      </div>
+
+      <div class="about-block">
+        <h4>📊 How Rankings Work</h4>
+        <p>After analysis, appliances are sorted by their daily energy consumption — highest first. The top consumer is
+          highlighted in <b style="color:#ff9800;">orange</b> so you know exactly where to focus your savings.</p>
+      </div>
+
+      <div class="about-block">
+        <h4>💡 How Saving Tips Work</h4>
+        <p>Tips are not generic — they're generated based on <b>your actual appliance usage</b>. If your AC runs 8
+          hrs/day, the tip will tell you exactly how many rupees you save by reducing it. Real numbers, not guesses.</p>
+      </div>
+
+      <div class="about-block">
+        <h4>✅ Benefits</h4>
+        <ul class="about-list">
+          <li>🔍 Identify which appliance is eating your electricity bill</li>
+          <li>💰 Plan and reduce monthly expenses with specific ₹ targets</li>
+          <li>🌱 Reduce your household carbon footprint</li>
+          <li>📋 Get a printable audit report to track progress over time</li>
+          <li>🔒 100% private — no signup, no server, all data stays on your device</li>
+        </ul>
+      </div>
+
+      <div class="about-block">
+        <h4>⚠️ Limitations</h4>
+        <ul class="about-list">
+          <li>Electricity rate varies by state and consumption slab — ₹8 is an average</li>
+          <li>Older or inefficient appliances may consume more than the listed wattage</li>
+          <li>AC consumption varies with room size, insulation & outside temperature</li>
+        </ul>
+      </div>
+
+      <button onclick="toggleAbout()" style="margin-top:8px;">✖ Close</button>
+    </div>
+
+    <!-- 🔹 TABLE SECTION -->
+    <div class="card table-container">
+      <table id="applianceTable" border="1" width="100%">
+        <tr>
+          <th>Appliance</th>
+          <th>Power (W)</th>
+          <th>Hours/Day</th>
+          <th>Quantity</th>
+          <th>Action</th>
+        </tr>
+      </table>
+      <br>
+      <button onclick="addRow()">➕ Add Appliance</button>
+      <button onclick="calculate()">📊 Analyze</button>
+    </div>
+
+    <!-- 🔹 SUMMARY CARDS -->
+    <div class="summary">
+      <div class="card" id="unitsCard">⚡ <b>Total Units</b><br> 0 kWh</div>
+      <div class="card" id="costCard">💰 <b>Total Cost</b><br> ₹0</div>
+    </div>
+
+    <!-- 🔹 BOTTOM SECTION -->
+    <div class="bottom" id="resultSection">
+
+      <!-- LEFT: PERCENTAGE -->
+      <div class="card">
+        <div id="percentageBox">
+          <h3>Energy Usage Breakdown</h3>
+        </div>
+      </div>
+
+      <!-- RIGHT: CHART -->
+      <div class="card">
+        <h3>Energy Consumption</h3>
+        <canvas id="energyChart"></canvas>
+        <br>
+        <button onclick="resetApp()">🔄 Reset</button>
+      </div>
+
+    </div>
+
+    <!-- 🔹 SAVING TIPS SECTION -->
+    <div class="card" id="tipsSection" style="display:none;">
+      <h3>💡 Actionable Saving Tips</h3>
+      <p class="tips-subtitle">Based on your usage, here's how you can reduce your bill:</p>
+      <div id="tipsContainer"></div>
+    </div>
+
+    <!-- 🔹 AUDIT REPORT SECTION -->
+    <div class="card" id="reportSection" style="display:none;">
+      <div id="reportContent">
+        <div class="report-header">
+          <h2>📋 Home Energy Audit Report</h2>
+          <p id="reportDate" class="report-date"></p>
+        </div>
+
+        <div class="report-summary-grid">
+          <div class="report-stat-card">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-label">Daily Consumption</div>
+            <div class="stat-value" id="rptUnits">-</div>
+          </div>
+          <div class="report-stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-label">Daily Cost</div>
+            <div class="stat-value" id="rptDailyCost">-</div>
+          </div>
+          <div class="report-stat-card">
+            <div class="stat-icon">📅</div>
+            <div class="stat-label">Monthly Cost</div>
+            <div class="stat-value" id="rptMonthlyCost">-</div>
+          </div>
+          <div class="report-stat-card">
+            <div class="stat-icon">📆</div>
+            <div class="stat-label">Yearly Cost</div>
+            <div class="stat-value" id="rptYearlyCost">-</div>
+          </div>
+        </div>
+
+        <h3 class="report-section-title">🔌 Appliance-wise Breakdown</h3>
+        <table class="report-table" id="reportTable">
+          <tr>
+            <th>Rank</th>
+            <th>Appliance</th>
+            <th>Power (W)</th>
+            <th>Hrs/Day</th>
+            <th>Qty</th>
+            <th>Daily (kWh)</th>
+            <th>Daily Cost (₹)</th>
+            <th>Monthly Cost (₹)</th>
+          </tr>
+        </table>
+
+        <h3 class="report-section-title">🏆 Top Energy Consumer</h3>
+        <div id="rptTopConsumer" class="top-consumer-box"></div>
+
+        <h3 class="report-section-title">💡 Top 3 Saving Tips</h3>
+        <div id="rptTips" class="report-tips"></div>
+
+        <div class="report-footer">
+          <p>🌱 <b>Every unit saved = less carbon footprint + more money saved!</b></p>
+          <p style="font-size:12px; margin-top:4px; opacity:0.7;">Rate used: ₹8/kWh (Indian avg.) &nbsp;|&nbsp;
+            Generated by Home Energy Audit Tool</p>
+        </div>
+      </div>
+
+      <div class="report-actions">
+        <button onclick="printReport()">🖨️ Print / Save as PDF</button>
+        <button onclick="document.getElementById('reportSection').style.display='none'">✖ Close Report</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 🔹 Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js"></script>
+
+</body>
+
+</html>
